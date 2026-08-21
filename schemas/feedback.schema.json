@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/multimodal-coding-orchestrator/feedback.schema.json",
+  "title": "VisualFeedback",
+  "description": "The perceiver(as judge) -> coder contract. A structured description of visual differences between a rendered result and expectations, so the coder can fix them without seeing the image.",
+  "type": "object",
+  "required": ["verdict", "issues"],
+  "additionalProperties": false,
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "fix", "blocked"],
+      "description": "pass = done; fix = issues below must be fixed, then re-verify; blocked = cannot proceed, stop and report."
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "description", "fix"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "description": "Stable id for this issue." },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "major", "minor", "cosmetic"]
+          },
+          "elementRef": {
+            "type": "string",
+            "description": "The perception element id this issue refers to, when applicable."
+          },
+          "description": {
+            "type": "string",
+            "description": "Objective, measurable description of the problem. Prefer numbers over adjectives."
+          },
+          "expected": { "type": "string", "description": "What should be there." },
+          "actual": { "type": "string", "description": "What is there now." },
+          "bbox": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "w": { "type": "number" },
+              "h": { "type": "number" }
+            },
+            "description": "Bounding box of the offending region."
+          },
+          "fix": {
+            "type": "string",
+            "description": "A concrete, executable instruction with a value, e.g. 'set padding to 16px'. Not 'make it look better'."
+          }
+        }
+      }
+    },
+    "positiveNotes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "What already looks right, so the coder does not over-change."
+    }
+  }
+}

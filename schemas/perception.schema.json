@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/multimodal-coding-orchestrator/perception.schema.json",
+  "title": "PerceptionOutput",
+  "description": "The perceiver -> coder contract. A structured, text-only description of visual input, designed so a text-only coding agent can build/fix against it without ever seeing the image.",
+  "type": "object",
+  "required": ["summary", "intent", "elements"],
+  "additionalProperties": false,
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "2-4 sentence natural-language overview for the coder."
+    },
+    "intent": {
+      "type": "object",
+      "required": ["goal"],
+      "additionalProperties": false,
+      "properties": {
+        "goal": { "type": "string", "description": "What the user actually wants, in one clear sentence." },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Hard constraints inferred from the image (brand colors, layout, platform, etc.)."
+        },
+        "assumptions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Reasonable assumptions, explicitly labeled as such."
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "description": "The concrete building blocks the coder must reproduce. Prioritize completeness over brevity.",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "text", "bbox"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable, unique id within this document. The coder and the verifier will reference it."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["button", "input", "text", "image", "link", "dropdown", "checkbox", "list", "card", "icon", "other"]
+          },
+          "text": { "type": "string", "description": "Visible text / label. Empty string if none." },
+          "bbox": {
+            "type": "object",
+            "required": ["x", "y", "w", "h"],
+            "additionalProperties": false,
+            "properties": {
+              "x": { "type": "number", "description": "left edge (px)" },
+              "y": { "type": "number", "description": "top edge (px)" },
+              "w": { "type": "number", "description": "width (px)" },
+              "h": { "type": "number", "description": "height (px)" }
+            }
+          },
+          "color": {
+            "type": "string",
+            "description": "Dominant color as hex, e.g. '#E53935'. Null if not applicable.",
+            "pattern": "^#?[0-9a-fA-F]{6}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["default", "hover", "active", "disabled", "error", "focus", "unknown"]
+          },
+          "a11y": { "type": "string", "description": "Accessibility info: role / aria / alt text." },
+          "notes": { "type": "string", "description": "Anything else the coder must know about this element." }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "columns": { "type": "integer", "description": "Number of columns, if a grid." },
+        "stack": {
+          "type": "string",
+          "enum": ["horizontal", "vertical", "grid", "unknown"]
+        },
+        "hierarchy": { "type": "string", "description": "Parent/child and grouping relationships, in prose." }
+      }
+    },
+    "occludedOrAmbiguous": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Anything unreadable or uncertain. Never guess — list it here instead."
+    }
+  }
+}
